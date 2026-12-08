@@ -32,38 +32,40 @@ This FastAPI example demonstrates how to implement enterprise authentication flo
 ## Getting Started
 
 1. [Sign up](https://scalekit.com) for a Scalekit account.
-2. Get your ```env_url```, ```client_id``` and ```client_secret``` from the Scalekit dashboard.
+2. Get your `environment_url`, `client_id` and `client_secret` from the Scalekit dashboard.
 
 ## How to Run
+
 ```sh
-# Add ReactJS submodule for frontend elements 
-git clone --recursive https://github.com/scalekit-developers/shared-ui-for-examples.git
+# Clone this repo (includes the React frontend submodule)
+git clone --recurse-submodules https://github.com/scalekit-developers/scalekit-fastapi-example.git
+cd scalekit-fastapi-example
 ```
 
 ```sh
-# Install scalekit-fastapi-example dependencies from requirements file using below cmd 
-pip install -r requirements
+# Install dependencies
+pip install -r requirements.txt
 ```
 
 ```sh
-# Run following command to create .env file
-add cp .env.example .env
+# Create .env file from the example
+cp .env.example .env
 ```
 
 ```sh
-# Update .env file with env_url, client_id and client_secret fetched from the Scalekit dashboard as below
-SCALEKIT_ENV_URL = env_url
-SCALEKIT_CLIENT_ID = client_id
-SCALEKIT_CLIENT_SECRET = client_secret
+# Update .env with values from the Scalekit dashboard
+SCALEKIT_ENVIRONMENT_URL=environment_url
+SCALEKIT_CLIENT_ID=client_id
+SCALEKIT_CLIENT_SECRET=client_secret
 ```
 
 ```sh
-# Run the development server:
+# Run the development server
 python3 main.py
 ```
 
 ```sh
-Open http://localhost:8080 with your preferred browser
+# Open http://localhost:8080 with your preferred browser
 ```
 
 ## API Reference

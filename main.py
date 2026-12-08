@@ -18,7 +18,7 @@ load_dotenv()
 
 app = FastAPI()
 
-url = os.environ['SCALEKIT_ENV_URL']
+url = os.environ['SCALEKIT_ENVIRONMENT_URL']
 client_id = os.environ['SCALEKIT_CLIENT_ID']
 client_secret = os.environ['SCALEKIT_CLIENT_SECRET']
 redirect_uri = os.environ['AUTH_REDIRECT_URI']
