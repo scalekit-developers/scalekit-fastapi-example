@@ -18,29 +18,14 @@ load_dotenv()
 
 app = FastAPI()
 
-url = os.getenv("SCALEKIT_ENVIRONMENT_URL", "")
-client_id = os.getenv("SCALEKIT_CLIENT_ID", "")
-client_secret = os.getenv("SCALEKIT_CLIENT_SECRET", "")
-redirect_uri = os.getenv("AUTH_REDIRECT_URI", "http://localhost:8080/auth/callback")
-host = os.getenv("HOST", "localhost")
+url = os.environ['SCALEKIT_ENVIRONMENT_URL']
+client_id = os.environ['SCALEKIT_CLIENT_ID']
+client_secret = os.environ['SCALEKIT_CLIENT_SECRET']
+redirect_uri = os.environ['AUTH_REDIRECT_URI']
+host = os.environ['HOST']
 
-_scale: ScalekitClient | None = None
+scale = ScalekitClient(url, client_id, client_secret)
 users = {}
-
-
-def scale() -> ScalekitClient:
-    """Lazy client so importing main does not require env vars."""
-    global _scale
-    if _scale is None:
-        missing = [n for n, v in (
-            ("SCALEKIT_ENVIRONMENT_URL", url),
-            ("SCALEKIT_CLIENT_ID", client_id),
-            ("SCALEKIT_CLIENT_SECRET", client_secret),
-        ) if not v]
-        if missing:
-            raise RuntimeError(f"Missing required environment variables: {', '.join(missing)}")
-        _scale = ScalekitClient(url, client_id, client_secret)
-    return _scale
 
 
 class WebFiles(StaticFiles):
@@ -79,7 +64,7 @@ async def auth_login(login: Login):
     options.login_hint = login.email
     options.state = ''.join(random.choices(string.ascii_letters, k=15)).lower()
 
-    auth_url = scale().get_authorization_url(redirect_uri=redirect_uri, options=options)
+    auth_url = scale.get_authorization_url(redirect_uri=redirect_uri, options=options)
     return {'url': auth_url}
 
 
@@ -88,7 +73,7 @@ async def auth_callback(code, error_description: Optional[str] = None):
     if error_description:
         return JSONResponse(status_code=400, content=error_description)
     options = CodeAuthenticationOptions()
-    result = scale().authenticate_with_code(code, redirect_uri, options=options)
+    result = scale.authenticate_with_code(code, redirect_uri, options=options)
     user = result['user']
     uid = user['id']
     users[uid] = user
@@ -108,5 +93,4 @@ app.mount("/", WebFiles(directory="web/build", html=True), name="web/build")
 
 
 if __name__ == "__main__":
-    scale()  # fail fast if Scalekit env vars are missing
     uvicorn.run(app, host=host, port=8080)
