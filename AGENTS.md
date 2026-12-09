@@ -1,4 +1,4 @@
-# AGENTS.md: Scalekit FastAPI example (.)
+# AGENTS.md: Scalekit FastAPI example (scalekit-fastapi-example)
 
 Python FastAPI app that signs users in with Scalekit SSO: `POST /auth/login` returns an authorize URL, and the bundled React UI shows the signed-in profile. Entry point: `main.py`.
 
