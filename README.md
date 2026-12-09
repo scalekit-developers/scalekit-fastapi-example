@@ -1,72 +1,69 @@
-<p align="center">
-  <a href="https://scalekit.com" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <img src="https://cdn.scalekit.cloud/v1/scalekit-logo-dark.svg" height="64">
-    </picture>
-  </a>
-  <br/>
-</p>
-<h1 align="center">
-  Scalekit FastAPI Example App
-</h1>
+# Scalekit FastAPI example: browser → Scalekit SSO
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.68+-green?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com/)
-[![Python](https://img.shields.io/badge/Python-3.8+-blue?style=flat-square&logo=python)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+A Python FastAPI app that signs a user in with Scalekit SSO and shows their profile in the bundled React UI. Scalekit handles login, so the code never stores a token.
 
-<h4 align="center">
-Scalekit provides auth and actions on behalf of users, with 600+ connectors and 35,000+ tools.
+**Apps:** this app · **Scalekit:** SSO, sessions
 
-This FastAPI example demonstrates how to implement enterprise authentication flows using Scalekit's Python SDK with modern async web framework patterns.
-</h4>
+## Run it with your agent
 
-## 🚀 What This Demo Shows
-
-- **Enterprise SSO Integration**: SAML/OIDC authentication flows using Scalekit
-- **FastAPI Performance**: High-performance async Python web framework
-- **Session Management**: Secure user authentication and cookies
-- **OAuth 2.0 Flows**: Authorization code flow with callback handling
-- **User Profile Management**: Authenticated user data access
-- **Clean API Design**: RESTful endpoints for authentication workflows
-
-## Getting Started
-
-1. [Sign up](https://scalekit.com) for a Scalekit account.
-2. Get your `environment_url`, `client_id` and `client_secret` from the Scalekit dashboard.
-
-## How to Run
-
-```sh
-# Clone this repo (includes the React frontend submodule)
+```bash
 git clone --recurse-submodules https://github.com/scalekit-developers/scalekit-fastapi-example.git
 cd scalekit-fastapi-example
 ```
 
-```sh
-# Install dependencies
-pip install -r requirements.txt
+Start your coding agent (Claude Code, Codex, Cursor…) in that folder and paste:
+
+```text
+Run this example. Install Scalekit's setup skill with
+`npx skills add scalekit-inc/authstack --skill setup-saaskit`,
+then follow "How to run this example" in this folder's AGENTS.md.
 ```
 
-```sh
-# Create .env file from the example
-cp .env.example .env
-```
+Your agent asks you to paste your Scalekit API credentials into `.env` yourself, so they never pass through the chat.
 
-```sh
-# Update .env with values from the Scalekit dashboard
-SCALEKIT_ENVIRONMENT_URL=environment_url
-SCALEKIT_CLIENT_ID=client_id
-SCALEKIT_CLIENT_SECRET=client_secret
-```
+**Expected result:** `POST /auth/login` returns a URL on your environment's `/oauth/authorize`. Open http://localhost:8080, sign in with any `@example.com` address, and complete Scalekit's SSO simulator. The app then shows the signed-in profile at `/profile`.
 
-```sh
-# Run the development server
-python3 main.py
-```
+Your agent reads [`AGENTS.md`](AGENTS.md) for the connections, env vars, expected output, safe-first-run rules and gotchas.
 
-```sh
-# Open http://localhost:8080 with your preferred browser
-```
+## Prerequisites
 
-## API Reference
-See the [Scalekit API docs](https://docs.scalekit.com) for more information about the API and authentication.
+- Python 3.11+ and a [Scalekit](https://scalekit.com) account
+- Git, so the clone can bring in the `web` submodule (`shared-ui-for-examples`)
+
+## Run it yourself
+
+1. In the Scalekit dashboard, open **Developers → Settings → API Credentials** and copy the environment URL, client ID and client secret. Under **Authentication → Redirect URLs**, add `http://localhost:8080/auth/callback`.
+2. `cp .env.example .env` and paste the three Scalekit values. `AUTH_REDIRECT_URI` and `HOST` are already set. Each variable has a one-line comment.
+3. Install and run:
+
+   ```bash
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   python3 main.py
+   ```
+
+4. Open http://localhost:8080. The page is the submodule's committed `web/build`.
+
+## How it works
+
+| Step | What happens | Scalekit call |
+|---|---|---|
+| 1 | `POST /auth/login` builds an authorize URL. Optional JSON fields `connectionId`, `organizationId` and `email` become `connection_id`, `organization_id` and `login_hint` | `get_authorization_url` |
+| 2 | The browser signs in. Scalekit redirects to `GET /auth/callback` with a code | `authenticate_with_code` |
+| 3 | The app stores the user and redirects to `/profile` | |
+
+The client is constructed at import and fetches a client-credentials token before the server listens. Scopes are the SDK default: `openid profile email`.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Import fails with a token or connection error | Paste real API credentials into `.env`. Placeholders cannot boot this app |
+| `redirect_uri` mismatch | The dashboard URL, `AUTH_REDIRECT_URI` and the request must all be `http://localhost:8080/auth/callback` |
+| Blank page at `/` | Re-clone with `--recurse-submodules` so `web/build` is present |
+
+## Files
+
+`main.py` (API and static UI) · `.env.example` · `web/` (React UI submodule; the app serves `web/build`)
+
+SDK: `scalekit-sdk-python` 2.26+
